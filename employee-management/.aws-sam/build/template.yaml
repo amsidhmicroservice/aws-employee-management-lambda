@@ -1,0 +1,206 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: 'employee-management
+
+  Sample SAM Template for employee-management
+
+  '
+Globals:
+  Function:
+    Runtime: java21
+    Timeout: 20
+    MemorySize: 512
+    Architectures:
+    - x86_64
+    Environment:
+      Variables:
+        EMPLOYEE_TABLE_NAME:
+          Ref: EmployeeTable
+Resources:
+  EmployeeTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: EMPLOYEE
+      AttributeDefinitions:
+      - AttributeName: id
+        AttributeType: N
+      KeySchema:
+      - AttributeName: id
+        KeyType: HASH
+      ProvisionedThroughput:
+        ReadCapacityUnits: 5
+        WriteCapacityUnits: 5
+  EmployeeCreateFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: EmployeeCreateFunction
+      Handler: com.amsidh.mvc.EmployeeCreateFunctionApp::createEmployee
+      Policies:
+      - DynamoDBWritePolicy:
+          TableName:
+            Ref: EmployeeTable
+      - DynamoDBReadPolicy:
+          TableName:
+            Ref: EmployeeTable
+      Events:
+        createEmployeeAPIGatewayEvent:
+          Type: Api
+          Properties:
+            Path: /employees
+            Method: post
+    Metadata:
+      SamResourceId: EmployeeCreateFunction
+  EmployeeReadFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: EmployeeReadFunction
+      Handler: com.amsidh.mvc.EmployeeReadFunctionApp::readEmployee
+      Policies:
+      - DynamoDBReadPolicy:
+          TableName:
+            Ref: EmployeeTable
+      Events:
+        readEmployeeAPIGatewayEvent:
+          Type: Api
+          Properties:
+            Path: /employees
+            Method: get
+    Metadata:
+      SamResourceId: EmployeeReadFunction
+  EmployeeReadByIdFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: EmployeeReadByIdFunction
+      Handler: com.amsidh.mvc.EmployeeReadByIdFunctionApp::readByIdEmployee
+      Policies:
+      - DynamoDBReadPolicy:
+          TableName:
+            Ref: EmployeeTable
+      Events:
+        readEmployeeByIdAPIGatewayEvent:
+          Type: Api
+          Properties:
+            Path: /employees/{id}
+            Method: get
+    Metadata:
+      SamResourceId: EmployeeReadByIdFunction
+  EmployeeUpdateFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: EmployeeUpdateFunction
+      Handler: com.amsidh.mvc.EmployeeUpdateFunctionApp::updateEmployee
+      Policies:
+      - DynamoDBWritePolicy:
+          TableName:
+            Ref: EmployeeTable
+      - DynamoDBReadPolicy:
+          TableName:
+            Ref: EmployeeTable
+      Events:
+        updateEmployeeAPIGatewayEvent:
+          Type: Api
+          Properties:
+            Path: /employees/{id}
+            Method: put
+    Metadata:
+      SamResourceId: EmployeeUpdateFunction
+  EmployeeDeleteFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: EmployeeDeleteFunction
+      Handler: com.amsidh.mvc.EmployeeDeleteFunctionApp::deleteEmployee
+      Policies:
+      - DynamoDBCrudPolicy:
+          TableName:
+            Ref: EmployeeTable
+      Events:
+        deleteEmployeeAPIGatewayEvent:
+          Type: Api
+          Properties:
+            Path: /employees/{id}
+            Method: delete
+    Metadata:
+      SamResourceId: EmployeeDeleteFunction
+Outputs:
+  EmployeeCreateFunctionApi:
+    Description: API Gateway endpoint URL for Prod stage for Employee create function
+      function
+    Value:
+      Fn::Sub: https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/employees
+  EmployeeCreateFunction:
+    Description: Employee create function Lambda Function ARN
+    Value:
+      Fn::GetAtt:
+      - EmployeeCreateFunction
+      - Arn
+  EmployeeCreateFunctionIamRole:
+    Description: Implicit IAM Role created for Employee Create function
+    Value:
+      Fn::GetAtt:
+      - EmployeeCreateFunctionRole
+      - Arn
+  EmployeeReadFunctionApi:
+    Description: API Gateway endpoint URL for Prod stage for Employee Read function
+      function
+    Value:
+      Fn::Sub: https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/employees
+  EmployeeReadFunction:
+    Description: Employee read function Lambda Function ARN
+    Value:
+      Fn::GetAtt:
+      - EmployeeReadFunction
+      - Arn
+  EmployeeReadFunctionIamRole:
+    Description: Implicit IAM Role created for Employee Read function
+    Value:
+      Fn::GetAtt:
+      - EmployeeReadFunctionRole
+      - Arn
+  EmployeeReadByIdFunctionApi:
+    Description: API Gateway endpoint URL for Prod stage for Employee read by Id function
+    Value:
+      Fn::Sub: https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/employees
+  EmployeeReadByIdFunction:
+    Description: Employee read by Id function Lambda Function ARN
+    Value:
+      Fn::GetAtt:
+      - EmployeeReadByIdFunction
+      - Arn
+  EmployeeReadByIdFunctionIamRole:
+    Description: Implicit IAM Role created for Employee read by Id function
+    Value:
+      Fn::GetAtt:
+      - EmployeeReadByIdFunctionRole
+      - Arn
+  EmployeeUpdateFunctionApi:
+    Description: API Gateway endpoint URL for Prod stage for Employee update function
+    Value:
+      Fn::Sub: https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/employees
+  EmployeeUpdateFunction:
+    Description: Employee update function Lambda Function ARN
+    Value:
+      Fn::GetAtt:
+      - EmployeeUpdateFunction
+      - Arn
+  EmployeeUpdateFunctionIamRole:
+    Description: Implicit IAM Role created for Employee update function
+    Value:
+      Fn::GetAtt:
+      - EmployeeUpdateFunctionRole
+      - Arn
+  EmployeeDeleteFunctionApi:
+    Description: API Gateway endpoint URL for Prod stage for Employee delete function
+    Value:
+      Fn::Sub: https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/employees
+  EmployeeDeleteFunction:
+    Description: Employee delete function Lambda Function ARN
+    Value:
+      Fn::GetAtt:
+      - EmployeeDeleteFunction
+      - Arn
+  EmployeeDeleteFunctionIamRole:
+    Description: Implicit IAM Role created for Employee delete function
+    Value:
+      Fn::GetAtt:
+      - EmployeeDeleteFunctionRole
+      - Arn

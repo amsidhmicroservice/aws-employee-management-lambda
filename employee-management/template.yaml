@@ -1,0 +1,168 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  employee-management
+
+  Sample SAM Template for employee-management
+
+# More info about Globals: https://github.com/awslabs/serverless-application-model/blob/master/docs/globals.rst
+Globals:
+  Function:
+    Runtime: java21
+    Timeout: 20
+    MemorySize: 512
+    Architectures:
+      - x86_64
+    Environment:
+      Variables:
+        EMPLOYEE_TABLE_NAME: !Ref EmployeeTable
+Resources:
+  EmployeeTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: EMPLOYEE
+      AttributeDefinitions:
+        - AttributeName: id
+          AttributeType: N
+      KeySchema:
+        - AttributeName: id
+          KeyType: HASH
+      ProvisionedThroughput:
+        ReadCapacityUnits: 5
+        WriteCapacityUnits: 5
+
+  EmployeeCreateFunction:
+    Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
+    Properties:
+      CodeUri: EmployeeCreateFunction
+      Handler: com.amsidh.mvc.EmployeeCreateFunctionApp::createEmployee
+      Policies: # Adding policies
+        - DynamoDBWritePolicy: # Adding a policy that allows to perform write operation on DynamoDB
+            TableName: !Ref EmployeeTable
+        - DynamoDBReadPolicy: # Add this block to allow to perform DynamoDB GetItem operations
+            TableName: !Ref EmployeeTable
+      Events:
+        createEmployeeAPIGatewayEvent:
+          Type: Api # More info about API Event Source: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#api
+          Properties:
+            Path: /employees
+            Method: post
+
+  EmployeeReadFunction:
+    Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
+    Properties:
+      CodeUri: EmployeeReadFunction
+      Handler: com.amsidh.mvc.EmployeeReadFunctionApp::readEmployee
+      Policies: # Adding policies
+        - DynamoDBReadPolicy: # Adding a policy that allows to perform DynamoDB read operations
+            TableName: !Ref EmployeeTable
+      Events:
+        readEmployeeAPIGatewayEvent:
+          Type: Api # More info about API Event Source: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#api
+          Properties:
+            Path: /employees
+            Method: get
+
+  EmployeeReadByIdFunction:
+    Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
+    Properties:
+      CodeUri: EmployeeReadByIdFunction
+      Handler: com.amsidh.mvc.EmployeeReadByIdFunctionApp::readByIdEmployee
+      Policies: # Adding policies
+        - DynamoDBReadPolicy: # Adding a policy that allows to perform DynamoDB read operations
+            TableName: !Ref EmployeeTable
+      Events:
+        readEmployeeByIdAPIGatewayEvent:
+          Type: Api # More info about API Event Source: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#api
+          Properties:
+            Path: /employees/{id}   # <-- Path variable support
+            Method: get
+
+  EmployeeUpdateFunction:
+    Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
+    Properties:
+      CodeUri: EmployeeUpdateFunction
+      Handler: com.amsidh.mvc.EmployeeUpdateFunctionApp::updateEmployee
+      Policies: # Adding policies
+        - DynamoDBWritePolicy: # Adding a policy that allows to perform PutItem, UpdateItem, DeleteItem operation on DynamoDB
+            TableName: !Ref EmployeeTable
+        - DynamoDBReadPolicy: # Add this block to allow to perform DynamoDB GetItem operations
+            TableName: !Ref EmployeeTable
+      Events:
+        updateEmployeeAPIGatewayEvent:
+          Type: Api # More info about API Event Source: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#api
+          Properties:
+            Path: /employees/{id}   # <-- Path variable support
+            Method: put
+
+  EmployeeDeleteFunction:
+    Type: AWS::Serverless::Function # More info about Function Resource: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#awsserverlessfunction
+    Properties:
+      CodeUri: EmployeeDeleteFunction
+      Handler: com.amsidh.mvc.EmployeeDeleteFunctionApp::deleteEmployee
+      Policies: # Adding policies
+        - DynamoDBCrudPolicy: # Adding a policy that allows to perform CRUD operation on DynamoDB
+            TableName: !Ref EmployeeTable
+      Events:
+        deleteEmployeeAPIGatewayEvent:
+          Type: Api # More info about API Event Source: https://github.com/awslabs/serverless-application-model/blob/master/versions/2016-10-31.md#api
+          Properties:
+            Path: /employees/{id}   # <-- Path variable support
+            Method: delete
+
+
+
+
+
+Outputs:
+  EmployeeCreateFunctionApi:
+    Description: "API Gateway endpoint URL for Prod stage for Employee create function function"
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/employees"
+  EmployeeCreateFunction:
+    Description: "Employee create function Lambda Function ARN"
+    Value: !GetAtt EmployeeCreateFunction.Arn
+  EmployeeCreateFunctionIamRole:
+    Description: "Implicit IAM Role created for Employee Create function"
+    Value: !GetAtt EmployeeCreateFunctionRole.Arn
+
+
+  EmployeeReadFunctionApi:
+    Description: "API Gateway endpoint URL for Prod stage for Employee Read function function"
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/employees"
+  EmployeeReadFunction:
+    Description: "Employee read function Lambda Function ARN"
+    Value: !GetAtt EmployeeReadFunction.Arn
+  EmployeeReadFunctionIamRole:
+    Description: "Implicit IAM Role created for Employee Read function"
+    Value: !GetAtt EmployeeReadFunctionRole.Arn
+
+
+  EmployeeReadByIdFunctionApi:
+    Description: "API Gateway endpoint URL for Prod stage for Employee read by Id function"
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/employees"
+  EmployeeReadByIdFunction:
+    Description: "Employee read by Id function Lambda Function ARN"
+    Value: !GetAtt EmployeeReadByIdFunction.Arn
+  EmployeeReadByIdFunctionIamRole:
+    Description: "Implicit IAM Role created for Employee read by Id function"
+    Value: !GetAtt EmployeeReadByIdFunctionRole.Arn
+
+  EmployeeUpdateFunctionApi:
+    Description: "API Gateway endpoint URL for Prod stage for Employee update function"
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/employees"
+  EmployeeUpdateFunction:
+    Description: "Employee update function Lambda Function ARN"
+    Value: !GetAtt EmployeeUpdateFunction.Arn
+  EmployeeUpdateFunctionIamRole:
+    Description: "Implicit IAM Role created for Employee update function"
+    Value: !GetAtt EmployeeUpdateFunctionRole.Arn
+
+  EmployeeDeleteFunctionApi:
+    Description: "API Gateway endpoint URL for Prod stage for Employee delete function"
+    Value: !Sub "https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/employees"
+  EmployeeDeleteFunction:
+    Description: "Employee delete function Lambda Function ARN"
+    Value: !GetAtt EmployeeDeleteFunction.Arn
+  EmployeeDeleteFunctionIamRole:
+    Description: "Implicit IAM Role created for Employee delete function"
+    Value: !GetAtt EmployeeDeleteFunctionRole.Arn

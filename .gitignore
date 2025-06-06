@@ -1,0 +1,8 @@
+/employee-management/EmployeeCreateFunction/target/
+/employee-management/EmployeeReadFunction/target/
+/employee-management/EmployeeUpdateFunction/target/
+/employee-management/EmployeeDeleteFunction/target/
+
+
+/employee-management/.aws-sam/
+/.idea/
